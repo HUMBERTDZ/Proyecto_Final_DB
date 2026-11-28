@@ -1,0 +1,85 @@
+@model Veterinaria_DB.Models.Cita
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>Cita</h4>
+    <hr/>
+    <dl class="row">
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.FechaHora)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.FechaHora)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Motivo)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Motivo)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Estado)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Estado)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Notas)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Notas)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Mascota)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Mascota.Especie)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Veterinario)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Veterinario.CedulaProfesional)
+        </dd>
+        <dd class="col-sm-10">@Model.Veterinario?.Nombre</dd>
+    </dl>
+</div>
+
+<h5>Servicios</h5>
+<table class="table">
+    <thead>
+    <tr>
+        <th>Servicio</th>
+        <th>Cantidad</th>
+        <th>Precio</th>
+        <th>Subtotal</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var cs in Model.Servicios)
+    {
+        <tr>
+            <td>@cs.Servicio.Nombre</td>
+            <td>@cs.Cantidad</td>
+            <td>@cs.PrecioAplicado.ToString("C")</td>
+            <td>@((cs.Cantidad * cs.PrecioAplicado).ToString("C"))</td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<p><strong>Total:</strong>
+    @Model.Servicios.Sum(cs => cs.Cantidad * cs.PrecioAplicado).ToString("C")
+</p>
+
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>
+
+

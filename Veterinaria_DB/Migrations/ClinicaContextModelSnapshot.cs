@@ -17,7 +17,7 @@ namespace Veterinaria_DB.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -117,6 +117,7 @@ namespace Veterinaria_DB.Migrations
 
                     b.Property<string>("Telefono")
                         .IsRequired()
+                        .HasMaxLength(20)
                         .HasColumnType("varchar(20)");
 
                     b.HasKey("Id");
@@ -153,6 +154,7 @@ namespace Veterinaria_DB.Migrations
                         .HasColumnType("nvarchar(60)");
 
                     b.Property<string>("Sexo")
+                        .HasMaxLength(1)
                         .HasColumnType("char(1)");
 
                     b.HasKey("Id");
@@ -217,6 +219,7 @@ namespace Veterinaria_DB.Migrations
 
                     b.Property<string>("CedulaProfesional")
                         .IsRequired()
+                        .HasMaxLength(30)
                         .HasColumnType("varchar(30)");
 
                     b.Property<string>("Correo")
@@ -231,6 +234,7 @@ namespace Veterinaria_DB.Migrations
 
                     b.Property<string>("Telefono")
                         .IsRequired()
+                        .HasMaxLength(20)
                         .HasColumnType("varchar(20)");
 
                     b.HasKey("Id");

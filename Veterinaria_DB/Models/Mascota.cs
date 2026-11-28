@@ -38,6 +38,6 @@ public class Mascota
     [RegularExpression("^(H|M|D)$", ErrorMessage = "Usa H, M o D: hembra, macho o desconocido.")]
     public string? Sexo { get; set; }
 
-    public Cliente Cliente { get; set; } = null!;
+    public Cliente? Cliente { get; set; }
     public ICollection<Cita> Citas { get; set; } = new List<Cita>();
 }

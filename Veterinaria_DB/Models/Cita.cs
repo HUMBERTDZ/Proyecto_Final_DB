@@ -37,7 +37,7 @@ public class Cita
     [MaxLength(1000, ErrorMessage = "Las notas no pueden tener más de 1000 caracteres.")]
     public string? Notas { get; set; }
 
-    public Mascota Mascota { get; set; } = null!;
-    public Veterinario Veterinario { get; set; } = null!;
+    public Mascota? Mascota { get; set; }
+    public Veterinario? Veterinario { get; set; }
     public ICollection<CitaServicio> Servicios { get; set; } = new List<CitaServicio>();
 }
