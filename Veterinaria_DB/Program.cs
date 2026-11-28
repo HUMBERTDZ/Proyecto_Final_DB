@@ -1,7 +1,15 @@
+using Microsoft.EntityFrameworkCore;
+using Veterinaria_DB.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// configuración de cadena de conexión a la base de datos
+// cada que se insncancie la clase InventarioDbContext se le pasará la cadena de conexión automáticamente
+builder.Services.AddDbContext<ClinicaContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("ClinicaVeterinariaConnection")));
 
 var app = builder.Build();
 

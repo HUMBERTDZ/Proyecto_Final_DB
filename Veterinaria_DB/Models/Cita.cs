@@ -2,7 +2,7 @@ namespace Veterinaria_DB.Models;
 
 public class Cita
 {
-    public int CitaId { get; set; }
+    public int Id { get; set; }
     public int MascotaId { get; set; }
     public int VeterinarioId { get; set; }
     public DateTime FechaHora { get; set; }
