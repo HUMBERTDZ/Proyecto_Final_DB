@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Veterinaria_DB.Data;
 using Veterinaria_DB.Models;
@@ -62,6 +63,7 @@ namespace Veterinaria_DB.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+
             return View(cliente);
         }
 
@@ -78,6 +80,7 @@ namespace Veterinaria_DB.Controllers
             {
                 return NotFound();
             }
+
             return View(cliente);
         }
 
@@ -111,8 +114,10 @@ namespace Veterinaria_DB.Controllers
                         throw;
                     }
                 }
+
                 return RedirectToAction(nameof(Index));
             }
+
             return View(cliente);
         }
 
@@ -140,13 +145,27 @@ namespace Veterinaria_DB.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var cliente = await _context.Clientes.FindAsync(id);
-            if (cliente != null)
-            {
-                _context.Clientes.Remove(cliente);
-            }
 
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+            try
+            {
+                if (cliente != null)
+                {
+                    _context.Clientes.Remove(cliente);
+                }
+
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException ex)
+            {
+                var sql = ex.GetBaseException() as SqlException;
+
+                ViewBag.Mensaje = sql?.Number == 547
+                    ? "No se puede eliminar este cliente porque tiene mascotas relacionadas. Elimina o reasigna esas mascotas primero."
+                    : "Ocurrió un error de base de datos al intentar eliminar el cliente.";
+
+                return View("~/Views/Shared/ErrorEliminar.cshtml");
+            }
         }
 
         private bool ClienteExists(int id)

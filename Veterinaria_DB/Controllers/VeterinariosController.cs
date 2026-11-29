@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Veterinaria_DB.Data;
 using Veterinaria_DB.Models;
@@ -54,7 +55,9 @@ namespace Veterinaria_DB.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Nombre,CedulaProfesional,Telefono,Correo,Activo")] Veterinario veterinario)
+        public async Task<IActionResult> Create(
+            [Bind("Id,Nombre,CedulaProfesional,Telefono,Correo,Activo")]
+            Veterinario veterinario)
         {
             if (ModelState.IsValid)
             {
@@ -62,6 +65,7 @@ namespace Veterinaria_DB.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+
             return View(veterinario);
         }
 
@@ -78,6 +82,7 @@ namespace Veterinaria_DB.Controllers
             {
                 return NotFound();
             }
+
             return View(veterinario);
         }
 
@@ -86,7 +91,9 @@ namespace Veterinaria_DB.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Nombre,CedulaProfesional,Telefono,Correo,Activo")] Veterinario veterinario)
+        public async Task<IActionResult> Edit(int id,
+            [Bind("Id,Nombre,CedulaProfesional,Telefono,Correo,Activo")]
+            Veterinario veterinario)
         {
             if (id != veterinario.Id)
             {
@@ -111,8 +118,10 @@ namespace Veterinaria_DB.Controllers
                         throw;
                     }
                 }
+
                 return RedirectToAction(nameof(Index));
             }
+
             return View(veterinario);
         }
 
@@ -139,14 +148,27 @@ namespace Veterinaria_DB.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var veterinario = await _context.Veterinarios.FindAsync(id);
-            if (veterinario != null)
+            try
             {
-                _context.Veterinarios.Remove(veterinario);
-            }
+                var veterinario = await _context.Veterinarios.FindAsync(id);
+                if (veterinario != null)
+                {
+                    _context.Veterinarios.Remove(veterinario);
+                }
 
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException ex)
+            {
+                var sql = ex.GetBaseException() as SqlException;
+
+                ViewBag.Mensaje = sql?.Number == 547
+                    ? "No se puede eliminar este veterinario porque tiene citas relacionadas. Elimina o reasigna esas citas primero."
+                    : "Ocurrió un error de base de datos al intentar eliminar el cliente.";
+
+                return View("~/Views/Shared/ErrorEliminar.cshtml");
+            }
         }
 
         private bool VeterinarioExists(int id)

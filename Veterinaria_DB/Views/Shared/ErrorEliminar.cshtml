@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "No se pudo eliminar";
+}
+
+<h1>No se pudo eliminar</h1>
+
+<div class="alert alert-warning">
+    @ViewBag.Mensaje
+</div>
+
+<a href="@Url.Action("Index")" class="btn btn-primary">
+    Volver al listado
+</a>

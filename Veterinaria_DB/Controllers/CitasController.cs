@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Veterinaria_DB.Data;
 using Veterinaria_DB.Models;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
 namespace Veterinaria_DB.Controllers;
 
@@ -48,7 +50,8 @@ public class CitasController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
-        [Bind("Id,MascotaId,VeterinarioId,FechaHora,Motivo,Estado,Notas")] Cita cita,
+        [Bind("Id,MascotaId,VeterinarioId,FechaHora,Motivo,Estado,Notas")]
+        Cita cita,
         int[]? servicioIds)
     {
         var ids = servicioIds?.Distinct().ToArray() ?? Array.Empty<int>();
@@ -98,7 +101,8 @@ public class CitasController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id,
-        [Bind("Id,MascotaId,VeterinarioId,FechaHora,Motivo,Estado,Notas")] Cita cita,
+        [Bind("Id,MascotaId,VeterinarioId,FechaHora,Motivo,Estado,Notas")]
+        Cita cita,
         int[]? servicioIds)
     {
         if (id != cita.Id) return NotFound();
@@ -170,15 +174,28 @@ public class CitasController : Controller
             .Include(c => c.Servicios)
             .FirstOrDefaultAsync(c => c.Id == id);
 
-        if (cita is not null)
+        try
         {
-            // Se eliminan únicamente las filas puente; los Servicios permanecen.
-            _context.CitaServicios.RemoveRange(cita.Servicios);
-            _context.Citas.Remove(cita);
-            await _context.SaveChangesAsync();
-        }
+            if (cita is not null)
+            {
+                // Se eliminan únicamente las filas puente; los Servicios permanecen.
+                _context.CitaServicios.RemoveRange(cita.Servicios);
+                _context.Citas.Remove(cita);
+                await _context.SaveChangesAsync();
+            }
 
-        return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index));
+        }
+        catch (DbUpdateException ex)
+        {
+            var sql = ex.GetBaseException() as SqlException;
+
+            ViewBag.Mensaje = sql?.Number == 547
+                ? "No se puede eliminar esta cita. Verifica que no tenga dependencias en otras tablas."
+                : "Ocurrió un error de base de datos al intentar eliminar la cita.";
+
+            return View("~/Views/Shared/ErrorEliminar.cshtml");
+        }
     }
 
     private void ValidarServicios(int[] ids, List<Servicio> servicios)

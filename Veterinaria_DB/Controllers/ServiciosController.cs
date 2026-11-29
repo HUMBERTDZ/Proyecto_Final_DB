@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Veterinaria_DB.Data;
 using Veterinaria_DB.Models;
@@ -62,6 +63,7 @@ namespace Veterinaria_DB.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+
             return View(servicio);
         }
 
@@ -78,6 +80,7 @@ namespace Veterinaria_DB.Controllers
             {
                 return NotFound();
             }
+
             return View(servicio);
         }
 
@@ -86,7 +89,8 @@ namespace Veterinaria_DB.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Nombre,Descripcion,PrecioBase,Activo")] Servicio servicio)
+        public async Task<IActionResult> Edit(int id,
+            [Bind("Id,Nombre,Descripcion,PrecioBase,Activo")] Servicio servicio)
         {
             if (id != servicio.Id)
             {
@@ -111,8 +115,10 @@ namespace Veterinaria_DB.Controllers
                         throw;
                     }
                 }
+
                 return RedirectToAction(nameof(Index));
             }
+
             return View(servicio);
         }
 
@@ -139,14 +145,27 @@ namespace Veterinaria_DB.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var servicio = await _context.Servicios.FindAsync(id);
-            if (servicio != null)
+            try
             {
-                _context.Servicios.Remove(servicio);
-            }
+                var servicio = await _context.Servicios.FindAsync(id);
+                if (servicio != null)
+                {
+                    _context.Servicios.Remove(servicio);
+                }
 
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException ex)
+            {
+                var sql = ex.GetBaseException() as SqlException;
+
+                ViewBag.Mensaje = sql?.Number == 547
+                    ? "No se puede eliminar este servicio porque tiene citas relacionadas. Elimina o reasigna esas citas primero."
+                    : "Ocurrió un error de base de datos al intentar eliminar el cliente.";
+
+                return View("~/Views/Shared/ErrorEliminar.cshtml");
+            }
         }
 
         private bool ServicioExists(int id)

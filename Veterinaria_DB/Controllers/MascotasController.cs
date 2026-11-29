@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Veterinaria_DB.Data;
 using Veterinaria_DB.Models;
@@ -57,7 +58,8 @@ namespace Veterinaria_DB.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,ClienteId,Nombre,Especie,Raza,FechaNacimiento,Sexo")] Mascota mascota)
+        public async Task<IActionResult> Create(
+            [Bind("Id,ClienteId,Nombre,Especie,Raza,FechaNacimiento,Sexo")] Mascota mascota)
         {
             if (ModelState.IsValid)
             {
@@ -65,6 +67,7 @@ namespace Veterinaria_DB.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+
             ViewData["ClienteId"] = new SelectList(_context.Clientes, "Id", "Nombre", mascota.ClienteId);
             return View(mascota);
         }
@@ -82,6 +85,7 @@ namespace Veterinaria_DB.Controllers
             {
                 return NotFound();
             }
+
             ViewData["ClienteId"] = new SelectList(_context.Clientes, "Id", "Nombre", mascota.ClienteId);
             return View(mascota);
         }
@@ -91,7 +95,8 @@ namespace Veterinaria_DB.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,ClienteId,Nombre,Especie,Raza,FechaNacimiento,Sexo")] Mascota mascota)
+        public async Task<IActionResult> Edit(int id,
+            [Bind("Id,ClienteId,Nombre,Especie,Raza,FechaNacimiento,Sexo")] Mascota mascota)
         {
             if (id != mascota.Id)
             {
@@ -116,8 +121,10 @@ namespace Veterinaria_DB.Controllers
                         throw;
                     }
                 }
+
                 return RedirectToAction(nameof(Index));
             }
+
             ViewData["ClienteId"] = new SelectList(_context.Clientes, "Id", "Nombre", mascota.ClienteId);
             return View(mascota);
         }
@@ -146,14 +153,27 @@ namespace Veterinaria_DB.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var mascota = await _context.Mascotas.FindAsync(id);
-            if (mascota != null)
+            try
             {
-                _context.Mascotas.Remove(mascota);
-            }
+                var mascota = await _context.Mascotas.FindAsync(id);
+                if (mascota != null)
+                {
+                    _context.Mascotas.Remove(mascota);
+                }
 
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException ex)
+            {
+                var sql = ex.GetBaseException() as SqlException;
+
+                ViewBag.Mensaje = sql?.Number == 547
+                    ? "No se puede eliminar esta mascota. Verifica que no tenga dependencias en otras tablas."
+                    : "Ocurrió un error de base de datos al intentar eliminar el cliente.";
+
+                return View("~/Views/Shared/ErrorEliminar.cshtml");
+            }
         }
 
         private bool MascotaExists(int id)
