@@ -1,65 +1,44 @@
 @model IEnumerable<Veterinaria_DB.Models.Cita>
+@{ ViewData["Title"] = "Citas"; }
 
-@{
-    ViewData["Title"] = "Index";
-}
-
-<h1>Index</h1>
-
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
+<h1>Citas</h1>
+<p><a asp-action="Create" class="btn btn-primary">Nueva cita</a></p>
+<div class="table-responsive">
+    <table class="table">
+        <thead>
         <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.FechaHora)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Motivo)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Estado)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Notas)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Mascota)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Veterinario)
-            </th>
+            <th>Fecha y hora</th>
+            <th>Mascota</th>
+            <th>Veterinario</th>
+            <th>Motivo</th>
+            <th>Estado</th>
+            <th>Servicios</th>
+            <th>Total</th>
             <th></th>
         </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.FechaHora)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Motivo)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Estado)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Notas)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Mascota.Especie)
-            </td>
-            <td>
-                @item.Veterinario?.Nombre
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.FechaHora.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@item.Mascota?.Nombre</td>
+                <td>@item.Veterinario?.Nombre</td>
+                <td>@item.Motivo</td>
+                <td>@item.Estado</td>
+                <td>@string.Join(", ", item.Servicios.Select(cs => cs.Servicio.Nombre))</td>
+                <td>@item.Servicios.Sum(cs => cs.Cantidad * cs.PrecioAplicado).ToString("C")</td>
+                <td>
+                    <a asp-action="Edit" class="btn btn-primary" asp-route-id="@item.Id">Editar</a> |
+                    <a asp-action="Details" class="btn btn-secondary" asp-route-id="@item.Id">Detalles</a> |
+                    <a asp-action="Delete" class="btn btn-danger" asp-route-id="@item.Id">Eliminar</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+@if (!Model.Any())
+{
+    <p>No hay citas registradas.</p>
 }
-    </tbody>
-</table>

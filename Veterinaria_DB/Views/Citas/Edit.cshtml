@@ -1,83 +1,71 @@
 @model Veterinaria_DB.Models.Cita
-
+@using Microsoft.AspNetCore.Mvc.Rendering
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Editar cita";
+    var servicios = (IEnumerable<SelectListItem>)ViewData["Servicios"]!;
 }
 
-<h1>Edit</h1>
-
-<h4>Cita</h4>
-<hr/>
+<h1>Editar cita</h1>
+<hr />
 <div class="row">
     <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id"/>
-            <div class="form-group">
-                <select asp-for="MascotaId" class="form-control" asp-items="ViewBag.MascotaId">
-                    <option value="">-- Selecciona una mascota --</option>
-                </select>
+        <form asp-action="Edit" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3">
+                <label asp-for="MascotaId" class="form-label"></label>
+                <select asp-for="MascotaId" class="form-select" asp-items="ViewBag.MascotaId"></select>
                 <span asp-validation-for="MascotaId" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <select asp-for="VeterinarioId" class="form-control" asp-items="ViewBag.VeterinarioId">
-                    <option value="">-- Selecciona un veterinario --</option>
-                </select>
+            <div class="mb-3">
+                <label asp-for="VeterinarioId" class="form-label"></label>
+                <select asp-for="VeterinarioId" class="form-select" asp-items="ViewBag.VeterinarioId"></select>
                 <span asp-validation-for="VeterinarioId" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="FechaHora" class="control-label"></label>
-                <input asp-for="FechaHora" class="form-control"/>
+            <div class="mb-3">
+                <label asp-for="FechaHora" class="form-label"></label>
+                <input asp-for="FechaHora" type="datetime-local" class="form-control" />
                 <span asp-validation-for="FechaHora" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Motivo" class="control-label"></label>
-                <input asp-for="Motivo" class="form-control"/>
+            <div class="mb-3">
+                <label asp-for="Motivo" class="form-label"></label>
+                <input asp-for="Motivo" class="form-control" />
                 <span asp-validation-for="Motivo" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label for="servicioIds">Servicios de la cita</label>
-                <select id="servicioIds"
-                        name="servicioIds"
-                        class="form-control"
-                        asp-items="ViewBag.Servicios"
-                        multiple>
-                </select>
+            <div class="mb-3">
+                <label>Servicios de la cita</label>
+                <details data-check-picker>
+                    <summary data-picker-toggle><span data-picker-label>Selecciona servicios</span></summary>
+                    <div data-picker-menu hidden>
+                        <input type="search" placeholder="Buscar servicio…" data-picker-search />
+                        <div>
+                            @foreach (var servicio in servicios)
+                            {
+                                <label data-option>
+                                    <input type="checkbox" name="servicioIds" value="@servicio.Value" checked="@servicio.Selected" />
+                                    @servicio.Text
+                                </label>
+                            }
+                        </div>
+                    </div>
+                </details>
                 <span class="text-danger">@Html.ValidationMessage("servicioIds")</span>
             </div>
-            <div class="form-group">
-                <label asp-for="Estado" class="control-label"></label>
-                <input asp-for="Estado" class="form-control"/>
+            <div class="mb-3">
+                <label asp-for="Estado" class="form-label"></label>
+                <select asp-for="Estado" class="form-select">
+                    <option>Programada</option><option>Atendida</option><option>Cancelada</option>
+                </select>
                 <span asp-validation-for="Estado" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Notas" class="control-label"></label>
-                <input asp-for="Notas" class="form-control"/>
+            <div class="mb-3">
+                <label asp-for="Notas" class="form-label"></label>
+                <textarea asp-for="Notas" class="form-control" rows="3"></textarea>
                 <span asp-validation-for="Notas" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary"/>
-            </div>
+            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
         </form>
     </div>
 </div>
-
-@section Scripts {
-    <script>
-        $(function () {
-            $('#servicioIds').multiselect({
-                enableFiltering: true,
-                enableCaseInsensitiveFiltering: true,
-                includeSelectAllOption: true,
-                buttonWidth: '100%',
-                nonSelectedText: 'Selecciona servicios',
-                nSelectedText: 'servicios seleccionados'
-            });
-        });
-    </script>
-}
-
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
