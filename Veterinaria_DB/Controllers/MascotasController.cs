@@ -170,7 +170,7 @@ namespace Veterinaria_DB.Controllers
 
                 ViewBag.Mensaje = sql?.Number == 547
                     ? "No se puede eliminar esta mascota. Verifica que no tenga dependencias en otras tablas."
-                    : "Ocurrió un error de base de datos al intentar eliminar el cliente.";
+                    : "Ocurrió un error de base de datos al intentar eliminar la mascota.";
 
                 return View("~/Views/Shared/ErrorEliminar.cshtml");
             }

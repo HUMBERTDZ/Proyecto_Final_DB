@@ -165,7 +165,7 @@ namespace Veterinaria_DB.Controllers
 
                 ViewBag.Mensaje = sql?.Number == 547
                     ? "No se puede eliminar este veterinario porque tiene citas relacionadas. Elimina o reasigna esas citas primero."
-                    : "Ocurrió un error de base de datos al intentar eliminar el cliente.";
+                    : "Ocurrió un error de base de datos al intentar eliminar el veterinario.";
 
                 return View("~/Views/Shared/ErrorEliminar.cshtml");
             }
